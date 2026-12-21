@@ -1,0 +1,153 @@
+[
+  {
+    "id": "F1",
+    "repo": "ferry",
+    "kind": "lookup",
+    "question": "What integer is assigned to HOLD_MINUTES?",
+    "answer": "23",
+    "required": [
+      "schedule.py:2"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "F2",
+    "repo": "ferry",
+    "kind": "path",
+    "question": "Which function does issue call to calculate the fare? Give the identifier.",
+    "answer": "total",
+    "required": [
+      "board.py:7"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "F3",
+    "repo": "ferry",
+    "kind": "path",
+    "question": "For a ticket with zone 'late', what exact dock string does issue return? Cite the call, branch return, and value definition.",
+    "answer": "quay-7",
+    "required": [
+      "board.py:6",
+      "rules.py:8",
+      "schedule.py:1"
+    ],
+    "supporting": [
+      "rules.py:1",
+      "rules.py:7",
+      "board.py:8",
+      "board.py:1"
+    ]
+  },
+  {
+    "id": "F4",
+    "repo": "ferry",
+    "kind": "config",
+    "question": "What integer does hold return if settings has hold 15 and trip has hold 9?",
+    "answer": "9",
+    "required": [
+      "schedule.py:6"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "F5",
+    "repo": "ferry",
+    "kind": "arithmetic",
+    "question": "What integer does total return for a party of 5? Cite the price, discount and calculation.",
+    "answer": "33",
+    "required": [
+      "fares.py:1",
+      "fares.py:6",
+      "fares.py:7"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "F6",
+    "repo": "ferry",
+    "kind": "missing",
+    "question": "Which unbound function does cancel call? Give the missing identifier and cite its call.",
+    "answer": "refund_for",
+    "required": [
+      "board.py:12"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "P1",
+    "repo": "press",
+    "kind": "lookup",
+    "question": "What is the value of PROOF? Give the literal string.",
+    "answer": "slate",
+    "required": [
+      "swatches.py:3"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "P2",
+    "repo": "press",
+    "kind": "path",
+    "question": "Which function does send use to compute units? Give the identifier.",
+    "answer": "sheets",
+    "required": [
+      "jobs.py:7"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "P3",
+    "repo": "press",
+    "kind": "path",
+    "question": "For a job with finish 'gloss', what ink string does send return? Cite the call, branch return, and value definition.",
+    "answer": "lagoon",
+    "required": [
+      "jobs.py:6",
+      "ink.py:8",
+      "swatches.py:1"
+    ],
+    "supporting": [
+      "ink.py:1",
+      "ink.py:7",
+      "jobs.py:8",
+      "jobs.py:1"
+    ]
+  },
+  {
+    "id": "P4",
+    "repo": "press",
+    "kind": "config",
+    "question": "If printer has quota 60 and region has quota 24, which integer does cap return? Cite the test and winning return.",
+    "answer": "24",
+    "required": [
+      "limits.py:5",
+      "limits.py:6"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "P5",
+    "repo": "press",
+    "kind": "arithmetic",
+    "question": "How many sheets does sheets return for 17 pages? Cite both constants and the calculation.",
+    "answer": "6",
+    "required": [
+      "stock.py:1",
+      "stock.py:2",
+      "stock.py:6"
+    ],
+    "supporting": []
+  },
+  {
+    "id": "P6",
+    "repo": "press",
+    "kind": "missing",
+    "question": "What unbound function does recall call? Give the missing identifier and cite its call.",
+    "answer": "void_run",
+    "required": [
+      "jobs.py:12"
+    ],
+    "supporting": []
+  }
+]
