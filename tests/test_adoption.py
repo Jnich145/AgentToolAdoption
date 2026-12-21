@@ -434,3 +434,79 @@ class Comparisons(Files):
         self.assertEqual(invoke("init", new)[0], 0)
         self.assertEqual(len(list(new.glob("*.jsonl"))), 6)
         self.assertEqual(invoke("init", new)[0], 2)
+
+
+class FromSession(Files):
+    def grade(self, path, outcome, *extra):
+        return invoke(
+            "record",
+            path,
+            "--case",
+            "task_A",
+            "--seed",
+            "12",
+            "--outcome",
+            outcome,
+            *extra,
+        )
+
+    def test_complete_session_to_matched_trials(self):
+        for side, grade in (("baseline", "pass"), ("candidate", "fail")):
+            code, row, err = self.grade(
+                EXAMPLES / "exec.jsonl", grade, "--seconds", "0.25", "--tokens", "140"
+            )
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(row.count("\n"), 1)
+            (self.root / side).write_text(row)
+        results = compare(
+            load(self.root / "baseline", 1),
+            load(self.root / "candidate", 2),
+            max_regressions=0,
+        )
+        self.assertEqual(
+            (results["verdict"], results["outcomes"]["regression"]), ("fail", 1)
+        )
+        trial = results["pairs"][0]["baseline"]
+        self.assertEqual(
+            trial["tools"],
+            ["command_execution", "command_execution", "mcp__docs__search"],
+        )
+        self.assertEqual((trial["tokens"], trial["seconds"]), (140, 0.25))
+
+    def test_partial_cannot_be_silently_scored(self):
+        for outcome in ("pass", "fail"):
+            self.assertEqual(self.grade(EXAMPLES / "codex.jsonl", outcome)[:2], (2, ""))
+        for outcome in ("incomplete", "timeout", "error"):
+            code, row, _ = self.grade(EXAMPLES / "codex.jsonl", outcome)
+            self.assertEqual(
+                (code, json.loads(row)["passed"], json.loads(row)["status"]),
+                (0, False, outcome),
+            )
+
+    def test_inventory_must_be_complete_if_supplied(self):
+        path = EXAMPLES / "claude.jsonl"
+        self.assertEqual(self.grade(path, "pass", "--available", "Read")[:2], (2, ""))
+        code, row, _ = self.grade(
+            path, "pass", "--available", "Read", "--available", "mcp__docs__search"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(row)["available"], ["Read", "mcp__docs__search"])
+
+    def test_row_excludes_sensitive_input(self):
+        path = self.log(
+            call(arguments="PRIVATE"), result(body="PRIVATE"), name="PRIVATE.jsonl"
+        )
+        code, row, err = self.grade(path, "pass")
+        self.assertEqual(code, 0)
+        self.assertNotIn("PRIVATE", row + err)
+        self.assertNotIn("available", json.loads(row))
+        self.assertEqual(self.grade(path, "fail", "--tokens", "-1")[:2], (2, ""))
+
+    def test_reject_completed_trials_with_ambiguous_calls(self):
+        for events in (
+            (result(),),
+            (call(), result(body="Exit code: 0"), result(body="Exit code: 1")),
+            ({"type": "response_item", "payload": {"type": "new_call"}},),
+        ):
+            with self.subTest(events=events):
+                self.assertEqual(self.grade(self.log(*events), "pass")[:2], (2, ""))

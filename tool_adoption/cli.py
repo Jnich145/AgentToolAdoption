@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import InputError
-from .pairs import compare, load
+from .pairs import compare, load, record
 from .render import summary, write_report
 from .sessions import recent, scan
 
@@ -53,6 +53,31 @@ def parser() -> argparse.ArgumentParser:
         "--allow-partial",
         action="store_true",
         help="report and skip a malformed last JSON fragment in an active log",
+    )
+    r = sub.add_parser(
+        "record",
+        help="combine one session with an external grade and emit one trial on stdout",
+    )
+    r.add_argument("session", type=Path, help="one supported session for a single task")
+    r.add_argument("--case", required=True, help="non-sensitive task identifier")
+    r.add_argument(
+        "--seed", type=int, required=True, help="matched seed or repetition number"
+    )
+    r.add_argument(
+        "--outcome",
+        required=True,
+        choices=("pass", "fail", "timeout", "error", "incomplete"),
+        help="grade from your tests or evaluator",
+    )
+    r.add_argument(
+        "--available",
+        action="append",
+        metavar="NAME",
+        help="full inventory, one flag per tool, or omit if unknown",
+    )
+    r.add_argument("--tokens", type=int, help="total tokens measured by your runner")
+    r.add_argument(
+        "--seconds", type=float, help="elapsed seconds measured by your runner"
     )
     b = sub.add_parser(
         "compare", help="match two externally scored JSONL datasets by case and seed"
@@ -160,6 +185,27 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
+        if args.mode == "record":
+            complete = args.outcome in ("pass", "fail")
+            session = scan([args.session])
+            if complete and any(
+                session[k] for k in ("missing", "unmatched", "conflicts", "unsupported")
+            ):
+                raise InputError(
+                    "session has missing, unmatched, conflicting or unsupported events. Inspect with scan or record an incomplete run."
+                )
+            record(
+                sys.stdout,
+                case=args.case,
+                seed=args.seed,
+                passed=args.outcome == "pass",
+                status="ok" if complete else args.outcome,
+                tools=[name for name, _ in session["details"][0]["sequence"]],
+                available=args.available,
+                tokens=args.tokens,
+                seconds=args.seconds,
+            )
+            return 0
         if args.mode == "init":
             args.directory.mkdir(parents=True, mode=0o700, exist_ok=False)
             for p in sorted(EXAMPLES.glob("*.jsonl")):
