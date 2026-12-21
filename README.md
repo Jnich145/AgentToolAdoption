@@ -1,52 +1,93 @@
-# Does a code index improve answers?
+# Agent Tool Adoption
 
-A small, fully local experiment on tool adoption and evidence quality. The assistant gets a task, a file inventory and read-only tools. It chooses every lookup. A separate scorer checks the final answer against the source lines the assistant actually saw.
+[![Verify](https://github.com/Jnich145/AgentToolAdoption/actions/workflows/verify.yml/badge.svg)](https://github.com/Jnich145/AgentToolAdoption/actions/workflows/verify.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-00695c)](LICENSE)
 
-[Open the report](study/report.html) · [Read the decision](decision.md) · [Frozen protocol](PROTOCOL.md) · [Structured results](study/results.json)
+**Did your coding agent use the new tool? Did the change help?** Inspect tool use in local Codex and Claude Code sessions, then compare externally graded tasks before and after a change.
 
-Download and open `study/report.html` in a browser. The file contains every trace, case, source file and aggregate. Choose **Fewer calls** to see a definition lookup work, then **More calls** to see what happens when a dependency is missing. Select **Missing evidence** to inspect a failed request and a correct answer with incomplete citations. Click any mark in the matrix or use the arrow keys and Enter.
+For example, you added a documentation server. Did anyone call it? Did calls fail? Did the new workflow still pass the tasks that worked before? Use these commands together or on their own.
 
-## Result
+| Command | What you provide | What you learn |
+| --- | --- | --- |
+| `scan` | Local session files and, optionally, a list of available tools | Which tools appeared, went unused, ran first, returned errors or had no matching result |
+| `record` | One session and a grade from your tests | A portable trial row for your evaluation dataset |
+| `compare` | Baseline and candidate trials from your own tests | Which tasks regressed, which improved and how effort changed on matched successes |
 
-| Tool instruction | Exact answer | Exact answer with complete references | Index used |
-|---|---:|---:|---:|
-| Search and read | 33/36 | 27/36 | Unavailable |
-| Index available | 29/36 | 18/36 | 0/36 |
-| Try index first | 33/36 | 24/36 | 16/36 |
+Python 3.11+ · MIT · No runtime dependencies, API keys or telemetry. Reports open offline. The CLI never executes a command from a transcript.
 
-With the explicit instruction, 14 of 36 trials started with the index. The 30 matched correct-answer pairs showed a median change of zero calls compared with search. I would keep search and reads as the default on these fixtures.
+## Try it in a minute
 
-## Replay offline
-
-Use Python 3.12 on Linux. Replay and the unit tests need only the standard library. Run these commands in the project root.
-
-```sh
-python3 -m unittest -v
-python3 trial.py replay
+```bash
+git clone https://github.com/Jnich145/AgentToolAdoption.git
+cd AgentToolAdoption
+python3 -m tool_adoption scan --demo --available claude=Read --available claude=Edit --out runs/sessions
+python3 -m tool_adoption compare --demo --out runs/comparison
 ```
 
-Replay checks fixture and runner hashes, execution order, raw actions, accepted calls, returned evidence, recorded token counts and grades. It regenerates `study/results.json` and `study/report.html`. Both files are deterministic for this capture. The three human-readable trace notes are keyed to the recorded batch digest. A fresh batch gets its own aggregates without those conclusions.
+Open `runs/sessions/index.html` and `runs/comparison/index.html`. Each report includes a searchable tool table and clickable outcomes. Choose a tool to see its invocation order, or inspect a regression side by side. Each folder also contains `summary.md` and `report.json`. Use a new output directory each time.
 
-The optional offline browser test uses Node 24 and Playwright 1.63 with Chromium. From a directory where those are available, run `node checks/offline.mjs`. It exercises four widths, the three comparison presets, score filters, source viewer, file download and network isolation.
+![Offline session report, including calls, errors and missing results](docs/images/sessions.png)
 
-## Run a new batch
+To put the command on your PATH, use `uv tool install .` or `pipx install .` from the checkout. For a virtual environment use `python -m pip install .`. The examples below use the installed command. You can also substitute `python3 -m tool_adoption` from the repository root.
 
-Live capture requires a running local Ollama service at `127.0.0.1:11434` with the exact model digest in `study/manifest.json`. The runner does not fetch weights. The original capture used Ollama 0.21.1, Qwen 3.5 9B Q4_K_M and an RTX 5080. Use a new directory to protect the original data.
+## Inspect your own sessions
 
-```sh
-python3 trial.py pilot --dir runs/second
-# Inspect the nine records and budget before continuing
-python3 trial.py continue --dir runs/second
-python3 trial.py replay --dir runs/second
+```bash
+tool-adoption scan --agent codex --recent 10 --allow-partial --out runs/codex
+tool-adoption scan --agent claude --recent 10 --available Read --available Edit --out runs/claude
 ```
 
-Each invocation of `continue` checks the saved prefix and resumes at the next record. A change in the frozen runner, questions, source trees, model digest, options or schedule stops the run. The total allowance conservatively includes the earlier interface checks. A fresh model run can produce different outputs and timings. Replay is the reproducible path.
+Use a file list instead of auto-selection to audit a particular workflow. This example uses synthetic data so you can run it unchanged.
 
-## How a trial works
+```bash
+tool-adoption init runs/example
+tool-adoption scan runs/example/claude.jsonl runs/example/codex.jsonl \
+  --available claude=Read --available codex=exec_command --group-shell
+```
 
-1. Select a question, paired seed and shuffled condition. Start a new conversation. Only the question and names of the fixture files enter the user message.
-2. Accept JSON requests for literal search, full-file reads, or exact Python symbol definitions in indexed conditions. Read from an in-memory fixture map. Model text never enters a shell or an unrestricted file path.
-3. Give the model numbered lines and the number of calls left. After five calls the next response must be an answer. Count a further tool request as an error.
-4. Compare the exact value and required lines with `questions.json`. Report correctness, citation accuracy and their intersection. Pair by question and seed before computing effort deltas.
+**Look for a specific failure mode.** An installed MCP tool with zero calls may have a discovery problem. A tool called again after a reported error deserves a closer look. Repetition alone cannot establish a retry. Raw sessions rarely tell you which tools were available, so availability fractions require explicit declarations. A tool that returned successfully can still have produced a wrong answer.
 
-The two synthetic fixture trees include intentionally unresolved functions and repeated constant names. Their numbered lines are evidence. Keep their content stable. The raw append-only records are in `study/runs.jsonl`, with nine pilot records followed by 99 continuations. Both earlier protocol checks remain available in `protocol-check/` and `protocol-check-2/`. All material is synthetic. This study has no deployment or remote repository.
+**Keep work logs local.** Reports omit prompts, source paths, raw call IDs, tool arguments and result bodies. Tool names, case labels and call order can still reveal sensitive context. Use `--mask` for fresh aliases and review before sharing. See the [input formats and privacy guide](docs/sessions.md).
+
+## Connect a session to your tests
+
+Use one session per task. Run your tests, then pass the grade to `record`. This example uses the synthetic file from `init` above and an illustrative passing grade.
+
+```bash
+tool-adoption record runs/example/claude.jsonl --case docs_lookup --seed 7 --outcome pass
+```
+
+The command prints a single JSONL row with the ordered tool names, case, seed and result. Save one row per trial for each version of your workflow. The [walkthrough](docs/ci.md) takes a pair of sessions all the way to a CI decision.
+
+## Catch a regression in CI
+
+The demo compares the same 36 tasks and seeds with two tool instructions. The candidate lost six passing trials and gained three. Net scores hide half of the losses. Try the stricter check below. It **intentionally exits 1** and writes the report before returning.
+
+```bash
+tool-adoption compare --demo --require-tool symbol --max-regressions 0 --out runs/gate
+```
+
+![A failed review policy exposes six lost passes despite three gains](docs/images/comparison.png)
+
+Use the same command with your own results. The [integration guide](docs/ci.md) includes the JSONL schema, a Python recorder and a pinned GitHub Action. No agent provider integration is required.
+
+```bash
+tool-adoption compare baseline.jsonl candidate.jsonl \
+  --min-pairs 30 --max-regressions 0 --max-errors 0 --max-extra-calls 1 --mask
+```
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | Valid report, or all requested checks passed |
+| `1` | Valid comparison failed at least one policy check |
+| `2` | Invalid input, unmatched trials, bad arguments or a file access error |
+
+Without thresholds, `compare` is descriptive. A cost gate fails if the required measurement is unavailable. The CLI never silently discards a missing pair.
+
+## Where the example came from
+
+The original [108-run local study](STUDY.md) tested file search, an optional symbol index and an instruction to try the index first. The model used the optional index in **0 of 36** trials. After the instruction it used the index in **16 of 36**. Fully supported answers fell from 27 with search alone to 24 with the instruction. These are results for one model and twelve questions, with three seeds per question.
+
+[Read the decision](decision.md) · [Inspect the grading rules](PROTOCOL.md) · [Download or open the original offline report](study/report.html) · [Run tests and contribute](CONTRIBUTING.md)
+
+The shipped example records come from the synthetic study and synthetic session fixtures. No private sessions are included.
