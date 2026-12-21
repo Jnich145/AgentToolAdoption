@@ -218,7 +218,9 @@ def trial(job, tokens, seconds, call=api):
             }
             row["trace"].append(step)
             obj = json.loads(raw)
-            a, v, refs = obj["action"], obj["value"], obj["citations"]
+            if not isinstance(obj, dict):
+                raise TypeError("JSON object required")
+            a, v, refs = obj["action"], obj["value"], obj.get("citations", [])
             if (
                 a not in spec["properties"]["action"]["enum"]
                 or not isinstance(v, str)
@@ -322,11 +324,16 @@ def collect(dest, pilot):
         (dest / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
         (dest / "runs.jsonl").touch()
     rows = load_rows(dest)
+    setup = [
+        json.loads(line)
+        for name in ("protocol-check", "protocol-check-2")
+        for line in (ROOT / name / "runs.jsonl").read_text().splitlines()
+    ]
     if not pilot and len(rows) < 9:
         raise SystemExit("Complete and review the nine pilot runs first")
     for job in schedule()[len(rows) : 9 if pilot else None]:
-        tok = LIMITS["total_tokens"] - sum(r["tokens"] for r in rows)
-        sec = LIMITS["total_seconds"] - sum(r["seconds"] for r in rows)
+        tok = LIMITS["total_tokens"] - sum(r["tokens"] for r in rows + setup)
+        sec = LIMITS["total_seconds"] - sum(r["seconds"] for r in rows + setup)
         if sec <= 0 or tok < OPTIONS["num_ctx"] + OPTIONS["num_predict"]:
             raise SystemExit("Budget reached")
         r = trial(job, tok, sec)
