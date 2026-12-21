@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Agent Tool Adoption</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --navy: #102840;
+        --text: #142e43;
+        --muted: #476077;
+        --line: #d5dfe6;
+        --blue: #1455ac;
+        --teal: #00796b;
+        --red: #ad381b;
+        --orange: #ffb24a;
+        --canvas: #f3f6f8;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      nav,
+      footer {
+        max-width: 1150px;
+        width: 91%;
+        margin: auto;
+      }
+      .top {
+        background: var(--navy);
+        color: white;
+      }
+      nav,
+      .row,
+      .actions,
+      footer,
+      .legend,
+      .strip {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+      }
+      nav {
+        min-height: 72px;
+        gap: 12px;
+        font-size: 14px;
+      }
+      nav strong {
+        margin-right: auto;
+        font-size: 18px;
+        letter-spacing: -0.03em;
+      }
+      nav span {
+        color: #c0d5e4;
+      }
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(33px, 4vw, 54px);
+        line-height: 1.06;
+        letter-spacing: -0.047em;
+        margin: 14px 0 18px;
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.028em;
+        line-height: 1.22;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .intro {
+        padding: 32px 0 12px;
+      }
+      .intro p {
+        font-size: 18px;
+        max-width: 79ch;
+        color: #304962;
+      }
+      button,
+      select,
+      input {
+        background: white;
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 560;
+        border: 1px solid #b4c6d3;
+        border-radius: 6px;
+        min-height: 36px;
+        padding: 7px 12px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button:hover,
+      summary:hover {
+        color: var(--blue);
+        border-color: var(--blue);
+      }
+      nav button {
+        color: white;
+        background: transparent;
+        border-color: #678398;
+      }
+      nav button:hover {
+        color: white;
+        background: #194567;
+        border-color: white;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      .scroll:focus-visible {
+        outline: 3px solid #d17800;
+        outline-offset: 3px;
+      }
+      section {
+        background: white;
+        border-radius: 13px;
+        border: 1px solid var(--line);
+        padding: 23px 27px;
+        margin: 16px 0;
+        scroll-margin-top: 12px;
+      }
+      .sub,
+      small,
+      footer,
+      label {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .sub {
+        margin-top: 8px;
+      }
+      .tag {
+        padding: 4px 10px;
+        font-weight: 650;
+        font-size: 13px;
+        background: #deebfc;
+        color: #124b92;
+        display: inline-block;
+        border-radius: 5px;
+      }
+      .regression,
+      .error,
+      .fail {
+        color: var(--red);
+        background: #ffe7dd;
+      }
+      .gain,
+      .pass,
+      .ok {
+        color: #006653;
+        background: #d9f5ed;
+      }
+      .both_pass {
+        color: #164f9b;
+        background: #e4efff;
+      }
+      .both_fail,
+      .missing,
+      .unknown {
+        color: #485e71;
+        background: #e7edf1;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 15px;
+        align-items: start;
+        margin-top: 20px;
+      }
+      .strip strong {
+        display: block;
+        letter-spacing: -0.05em;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+      .strip span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .meter {
+        height: 14px;
+        border-radius: 4px;
+        overflow: hidden;
+        display: flex;
+        margin-top: 19px;
+        background: #e4ebf0;
+      }
+      .meter div {
+        min-width: 0;
+        transition: width 0.2s;
+      }
+      .legend {
+        gap: 15px;
+        margin-top: 12px;
+      }
+      .legend button {
+        border: 0;
+        background: none;
+        font-weight: 560;
+        padding: 3px 2px;
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .legend i {
+        height: 11px;
+        width: 11px;
+        border-radius: 2px;
+      }
+      .scroll {
+        overflow: auto;
+        margin-top: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      td:first-child {
+        font-weight: 650;
+      }
+      th {
+        font-weight: 600;
+        font-size: 13px;
+        background: #f1f5f7;
+        color: var(--muted);
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tr.selected {
+        background: #eaf3fe;
+      }
+      .inline {
+        font-size: 14px;
+        color: var(--blue);
+        padding: 2px 0;
+        border: 0;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        min-height: 28px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .bar span {
+        background: #e0ebfc;
+        width: 83px;
+        height: 8px;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 8px;
+        background: var(--blue);
+      }
+      .controls {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 11px;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .controls input {
+        width: 210px;
+      }
+      #inspect {
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+        padding-top: 20px;
+      }
+      .trail {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 12px 0;
+      }
+      .trail span {
+        font-size: 13px;
+        padding: 6px 9px;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      .trail span em {
+        font-style: normal;
+        font-weight: 650;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 20px 0 0;
+      }
+      .two > div {
+        background: #f4f7f9;
+        padding: 16px;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      .two .trail span {
+        background: white;
+        border: 1px solid var(--line);
+      }
+      #callList .row {
+        gap: 5px 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+      span.label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #checks p {
+        font-size: 15px;
+        margin-top: 9px;
+      }
+      #checks .tag {
+        min-width: 52px;
+        text-align: center;
+        margin-right: 11px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      summary {
+        font-size: 16px;
+        font-weight: 620;
+      }
+      details p {
+        color: #365269;
+        margin: 9px 0;
+        max-width: 90ch;
+      }
+      footer {
+        padding: 8px 0 25px;
+      }
+      #tools,
+      #inspect,
+      #readout {
+        overflow-wrap: anywhere;
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 13px;
+      }
+      button:disabled {
+        color: #64768c;
+        opacity: 0.7;
+        cursor: default;
+      }
+      @media (max-width: 720px) {
+        nav {
+          padding: 15px 0;
+        }
+        nav span {
+          display: none;
+        }
+        section {
+          padding: 18px 15px;
+        }
+        nav strong {
+          font-size: 16px;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 6px 8px;
+        }
+        main,
+        nav,
+        footer {
+          width: 94%;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        .intro {
+          padding: 21px 6px 5px;
+        }
+        .intro p {
+          font-size: 16px;
+        }
+        .strip {
+          grid-template-columns: 1fr 1fr;
+        }
+        .strip strong {
+          font-size: 27px;
+        }
+        .two {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .controls label {
+          flex-wrap: wrap;
+        }
+        .row {
+          gap: 8px;
+        }
+        th,
+        td {
+          padding: 9px;
+        }
+        .legend {
+          gap: 6px 12px;
+        }
+        .scroll {
+          border-right: 1px solid var(--line);
+        }
+        .bar span {
+          width: 48px;
+        }
+      }
+      @media print {
+        nav button,
+        .controls,
+        .pager {
+          display: none;
+        }
+        section {
+          break-inside: avoid;
+        }
+        .scroll {
+          overflow: visible;
+        }
+        table {
+          font-size: 11px;
+        }
+        td,
+        th {
+          padding: 6px;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <nav>
+        <svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="3" y="12" width="34" height="23" rx="4" fill="#ffb24a" />
+          <path
+            d="M13 12V6H27V12M4 21H36"
+            fill="none"
+            stroke="#ffb24a"
+            stroke-width="3"
+          />
+          <path d="M4 21H36M17 22H23" stroke="#102840" stroke-width="2.5" />
+          <path d="M17 21H23" stroke="#fff" stroke-width="6" />
+        </svg>
+        <strong>Agent Tool Adoption</strong><span id="mode"></span
+        ><button id="download">Export JSON</button>
+      </nav>
+    </div>
+    <main>
+      <div class="intro">
+        <span class="tag" id="type"></span>
+        <h1 id="title"></h1>
+        <p id="readout"></p>
+      </div>
+      <section>
+        <div class="row">
+          <h2 id="subhead"></h2>
+          <span class="tag" id="verdict"></span>
+        </div>
+        <div class="strip" id="stats"></div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <div id="legend" class="legend"></div>
+        <p id="note" class="sub"></p>
+      </section>
+      <section id="checks" hidden><h2>CI checks</h2></section>
+      <section id="tools">
+        <div class="row">
+          <h2 id="toolsTitle">Tool usage</h2>
+          <label
+            >Find a tool &nbsp;
+            <input id="filter" type="search" placeholder="Name or prefix"
+          /></label>
+        </div>
+        <p class="sub" id="toolsNote"></p>
+        <div id="toolTable"></div>
+      </section>
+      <section id="explore">
+        <h2 id="inspectTitle"></h2>
+        <div id="filters" class="controls"></div>
+        <p id="resultCount" class="sub" aria-live="polite"></p>
+        <div id="inspect"></div>
+      </section>
+      <section>
+        <details>
+          <summary>How to interpret this report</summary>
+          <div id="method"></div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Local analysis · No remote assets</span><span id="privacy"></span>
+    </footer>
+    <script type="application/json" id="data">
+      __ADOPTION_PAYLOAD__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        d = JSON.parse($("data").textContent),
+        session = d.kind === "sessions";
+      function el(parent, tag, txt = "", cls = "") {
+        let n = document.createElement(tag);
+        n.textContent = txt;
+        n.className = cls;
+        parent.append(n);
+        return n;
+      }
+      function set(id, value) {
+        $(id).textContent = value;
+      }
+      function tag(p, s, c = "") {
+        return el(p, "span", s, "tag " + c);
+      }
+      function btn(p, s, fn, c = "") {
+        let b = el(p, "button", s, c);
+        b.onclick = fn;
+        return b;
+      }
+      function metric(value, name) {
+        let t = el($("stats"), "div");
+        el(t, "strong", value);
+        el(t, "span", name);
+      }
+      function segment(n, total, s, color, key) {
+        let bar = el($("meter"), "div");
+        bar.style.width = (100 * n) / Math.max(1, total) + "%";
+        bar.style.backgroundColor = color;
+        let b = btn($("legend"), s + " · " + n, () => {
+          $("outcome").value = key;
+          focusTool.value = "";
+          choose(0);
+          $("explore").scrollIntoView();
+        });
+        let i = document.createElement("i");
+        i.style.backgroundColor = color;
+        b.prepend(i);
+        b.disabled = !n;
+      }
+      function select(name, id, values) {
+        const lab = el($("filters"), "label", name),
+          x = el(lab, "select");
+        x.id = id;
+        for (let [key, title] of values) {
+          let o = el(x, "option", title);
+          o.value = key;
+        }
+        return x;
+      }
+      function sign(v) {
+        return v == null ? "—" : (v > 0 ? "+" : "") + v;
+      }
+      function table(host, cols) {
+        let scroll = el(host, "div", "", "scroll");
+        scroll.tabIndex = 0;
+        let t = el(scroll, "table");
+        let tr = el(el(t, "thead"), "tr");
+        for (let c of cols) el(tr, "th", c).scope = "col";
+        return el(t, "tbody");
+      }
+      function rule(s) {
+        el($("method"), "p", s);
+      }
+      function fraction(t) {
+        return t?.eligible ? t.adopted + "/" + t.eligible : "—";
+      }
+      function usage(t) {
+        return t?.runs ?? 0;
+      }
+      function readable(status) {
+        return (
+          {
+            both_pass: "Both passed",
+            both_fail: "Both failed",
+            gain: "Gain",
+            regression: "Regression",
+            missing: "Missing result",
+            error: "Error",
+            ok: "OK",
+            unknown: "Unknown",
+          }[status] || status
+        );
+      }
+      function path(host, tools) {
+        const t = el(host, "div", "", "trail");
+        if (!tools.length) el(t, "small", "No tool calls");
+        for (let [i, k] of tools.slice(0, 150).entries())
+          el(t, "span", i + 1 + "  " + k);
+        if (tools.length > 150)
+          el(
+            t,
+            "small",
+            "First 150 calls shown. Export JSON for the full sequence.",
+          );
+      }
+      set("mode", d.demo ? "Bundled example" : "Local analysis");
+      set(
+        "privacy",
+        d.masked
+          ? "Tool and case labels masked"
+          : "Tool and case labels visible",
+      );
+      const tools = session
+        ? d.tools.map((x) => x.name)
+        : [
+            ...new Set(
+              d.baseline.tools.concat(d.candidate.tools).map((t) => t.name),
+            ),
+          ].sort();
+      const count = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
+      let outcomes = [];
+      if (session) {
+        set("type", "Session review");
+        set("title", "Which tools did your agents use?");
+        set(
+          "readout",
+          count(d.sessions, "session") +
+            " · " +
+            count(d.calls, "call") +
+            " across " +
+            count(d.tools.filter((t) => t.calls).length, "observed tool") +
+            ". " +
+            (d.unused.length
+              ? count(d.unused.length, "declared tool") + " had no calls in scope."
+              : "Select a tool to inspect its call sequence."),
+        );
+        set("subhead", "Recorded tool responses");
+        set("verdict", d.masked ? "Masked labels" : "Local labels");
+        const ok = d.calls - d.errors - d.unknown - d.missing;
+        metric(ok, "Reported OK");
+        metric(d.errors, "Reported errors");
+        metric(d.unknown, "Unknown status");
+        metric(d.missing, "Missing result");
+        for (let [n, c, color] of [
+          [ok, "ok", "#00796b"],
+          [d.errors, "error", "#bc4520"],
+          [d.unknown, "unknown", "#5e829d"],
+          [d.missing, "missing", "#e9a323"],
+        ])
+          segment(n, d.calls, readable(c), color, c);
+        set(
+          "note",
+          [
+            count(d.unmatched, "unmatched result"),
+            count(d.duplicates, "duplicate event"),
+            count(d.conflicts, "conflicting result"),
+            count(d.unsupported, "unsupported call"),
+            count(d.truncated, "truncated tail"),
+            count(d.skipped_files, "skipped file"),
+            count(d.sidechain, "sidechain event"),
+          ].join(" · "),
+        );
+        set(
+          "toolsNote",
+          "Usage fractions count only sessions where availability was declared. “Again” counts the same tool immediately after its own reported error.",
+        );
+        set("inspectTitle", "Inspect a session");
+        outcomes = ["ok", "error", "unknown", "missing"];
+        rule(
+          "Each file represents one session. Session numbers follow input order. With --recent, the most recently modified file comes first. Tool calls are deduplicated within that file. Each result joins to a call by ID, even when parallel calls finish out of order. A missing result may indicate an active or truncated session.",
+        );
+        rule(
+          "OK and error refer to reported execution status. They do not grade the task. Unknown means a result arrived without a recognized status or with inconsistent signals. Availability applies across the selected files or to the specified agent format. A tool can be used outside the declared scope.",
+        );
+        rule(
+          "Repeated use after an error is a reason to look closer. It may be a different invocation. This report omits user messages, arguments and result bodies.",
+        );
+      } else {
+        const a = d.baseline,
+          b = d.candidate,
+          o = d.outcomes,
+          mc = d.matched_cost;
+        set("type", "Paired evaluation");
+        if (d.demo)
+          rule(
+            "This example comes from the frozen study. A passing answer matches the expected value and cites all required evidence. One case and one seed form a pair.",
+          );
+        set("title", "What changed between runs?");
+        set(
+          "readout",
+          (d.demo
+            ? "Search alone passed " +
+              a.passed +
+              " of " +
+              d.n +
+              " checks. Asking the model to try the index first passed " +
+              b.passed +
+              "."
+            : "The baseline passed " +
+              a.passed +
+              " of " +
+              d.n +
+              " checks. The candidate passed " +
+              b.passed +
+              ".") + " Select an outcome below to inspect the calls behind it.",
+        );
+        set("subhead", "Matched by case and seed");
+        set(
+          "verdict",
+          d.verdict === "report"
+            ? "Report only"
+            : "CI " + d.verdict.toUpperCase(),
+        );
+        $("verdict").classList.add(d.verdict);
+        metric(o.regression, "Regressions");
+        metric(o.gain, "Gains");
+        metric(o.both_pass, "Passed both");
+        metric(o.both_fail, "Failed both");
+        for (let [key, color] of [
+          ["regression", "#b43c1e"],
+          ["gain", "#00796b"],
+          ["both_pass", "#235cb8"],
+          ["both_fail", "#879caf"],
+        ])
+          segment(o[key], d.n, readable(key), color, key);
+        set(
+          "note",
+          "Median change on passing pairs only  ·  " +
+            Object.entries(mc)
+              .map(
+                ([k, v]) => sign(v.median) + " " + k + " (" + v.n + " pairs)",
+              )
+              .join("  ·  "),
+        );
+        $("checks").hidden = !d.checks.length;
+        for (let c of d.checks) {
+          const p = el($("checks"), "p");
+          tag(p, c.passed ? "Pass" : "Fail", c.passed ? "pass" : "fail");
+          p.append(
+            c.metric +
+              " " +
+              c.operator +
+              " " +
+              c.limit +
+              "   ·   " +
+              (c.actual == null
+                ? "Insufficient measurements"
+                : "Observed " + c.actual),
+          );
+        }
+        set("toolsTitle", "Tool adoption");
+        set(
+          "toolsNote",
+          "Usage counts trials with at least one call. Availability counts only explicitly recorded opportunities. First means the first tool in a candidate trial.",
+        );
+        set("inspectTitle", "Review matched trials");
+        outcomes = ["regression", "gain", "both_pass", "both_fail"];
+        rule(
+          "A regression means the baseline passed the grading check and the candidate missed it. A gain is the reverse. Errors, incomplete trials and timeouts always fail. Do not infer task success from a tool name.",
+        );
+        rule(
+          "Each trial pairs with its counterpart by case and seed. Effort changes are candidate minus baseline on pairs where both passed. Cost checks require data from every passing pair. A missing cost breaks the corresponding budget check.",
+        );
+        rule(
+          "Tool exposure can differ between conditions. Seeing a tool alongside success does not establish that it caused the result.",
+        );
+      }
+      document.title = $("title").textContent + " | Agent Tool Adoption";
+      const filter = select(session ? "Response" : "Outcome", "outcome", [
+        ["", "All"],
+        ...outcomes.map((k) => [k, readable(k)]),
+      ]);
+      const focusTool = select("Tool", "focus", [
+        ["", "Any tool"],
+        ...tools.map((n) => [n, n]),
+      ]);
+      const selector = select(session ? "Session" : "Pair", "pick", []);
+      const next = btn($("filters"), "Next", () =>
+        choose((selector.selectedIndex + 1) % selector.options.length),
+      );
+      let matches = [];
+      function showSample() {
+        const host = $("inspect");
+        host.replaceChildren();
+        const s = matches[selector.selectedIndex];
+        if (!s) {
+          el(
+            host,
+            "p",
+            "No matching trials or calls. Change the filters to explore other results.",
+          );
+          return;
+        }
+        if (session) {
+          const seq = s.sequence
+            .map(([t, c], i) => [t, c, i])
+            .filter(
+              ([t, c]) =>
+                (!focusTool.value || t === focusTool.value) &&
+                (!filter.value || c === filter.value),
+            );
+          const title = el(host, "div", "", "row");
+          el(title, "h3", "Session " + s.id + " · " + s.format);
+          tag(title, seq.length + " of " + count(s.calls, "call"));
+          if (!seq.length)
+            el(
+              host,
+              "p",
+              "No calls of supported tools in this session.",
+              "sub",
+            );
+          const list = el(host, "div");
+          list.id = "callList";
+          const pager = el(host, "div", "", "pager");
+          let offset = 0;
+          const page = () => {
+            list.replaceChildren();
+            pager.replaceChildren();
+            for (let [tool, status, i] of seq.slice(offset, offset + 15)) {
+              const r = el(list, "div", "", "row");
+              el(r, "span", "#" + (i + 1) + "   " + tool);
+              tag(r, readable(status), status);
+            }
+            if (seq.length > 15) {
+              btn(pager, "Previous calls", () => {
+                offset -= 15;
+                page();
+              }).disabled = offset === 0;
+              el(
+                pager,
+                "small",
+                offset + 1 + "–" + Math.min(offset + 15, seq.length),
+              );
+              btn(pager, "More calls", () => {
+                offset += 15;
+                page();
+              }).disabled = offset + 15 >= seq.length;
+            }
+          };
+          page();
+        } else {
+          const title = el(host, "div", "", "row");
+          el(title, "h3", s.case + " · Seed " + s.seed);
+          tag(title, readable(s.result), s.result);
+          const both = el(host, "div", "", "two");
+          for (let k of ["baseline", "candidate"]) {
+            const r = s[k],
+              c = el(both, "div");
+            const h = el(c, "div", "", "row");
+            el(h, "strong", k === "baseline" ? "Baseline" : "Candidate");
+            tag(
+              h,
+              r.passed ? "Passed" : r.status === "ok" ? "Failed" : r.status,
+              r.passed ? "pass" : "fail",
+            );
+            el(
+              c,
+              "p",
+              [
+                count(r.tools.length, "call"),
+                (r.tokens ?? "—") + " tokens",
+                (r.seconds ?? "—") + " s",
+              ].join("  ·  "),
+              "sub",
+            );
+            path(c, r.tools);
+          }
+          el(
+            host,
+            "p",
+            s.result === "both_pass"
+              ? "Change in effort  ·  " +
+                  Object.entries(s.delta)
+                    .map(([k, v]) => sign(v) + " " + k)
+                    .join("  ·  ")
+              : "Excluded from the effort comparison because at least one run failed.",
+            "sub",
+          );
+        }
+      }
+      function choose(i) {
+        const t = focusTool.value,
+          c = filter.value;
+        matches = session
+          ? d.details.filter(
+              (r) =>
+                (!c && !t) ||
+                r.sequence.some(([k, s]) => (!c || s === c) && (!t || k === t)),
+            )
+          : d.pairs.filter(
+              (r) =>
+                (!c || r.result === c) &&
+                (!t ||
+                  r.baseline.tools.includes(t) ||
+                  r.candidate.tools.includes(t)),
+            );
+        selector.replaceChildren();
+        for (let r of matches)
+          el(
+            selector,
+            "option",
+            session
+              ? "#" + r.id + " · " + r.format
+              : r.case + " / " + r.seed + " · " + readable(r.result),
+          );
+        selector.disabled = !matches.length;
+        next.disabled = matches.length < 2;
+        selector.selectedIndex = matches.length ? i : -1;
+        set(
+          "resultCount",
+          count(matches.length, session ? "matching session" : "matching pair"),
+        );
+        showSample();
+      }
+      function renderTools() {
+        const host = $("toolTable");
+        host.replaceChildren();
+        const body = table(
+          host,
+          session
+            ? [
+                "Tool",
+                "Calls",
+                "Sessions",
+                "First",
+                "Errors",
+                "Again",
+                "Missing",
+                "Unknown",
+                "Usage",
+              ]
+            : [
+                "Tool",
+                "Baseline trials",
+                "Candidate trials",
+                "First",
+                "Calls",
+                "Available use",
+              ],
+        );
+        let count = 0;
+        const base = new Map((d.baseline?.tools || []).map((t) => [t.name, t])),
+          after = new Map((d.candidate?.tools || []).map((t) => [t.name, t]));
+        const sessionsByName = new Map((d.tools || []).map((t) => [t.name, t]));
+        for (let name of tools) {
+          if (!name.toLowerCase().includes($("filter").value.toLowerCase()))
+            continue;
+          const tr = el(body, "tr");
+          count++;
+          const t = session ? sessionsByName.get(name) : after.get(name),
+            a = base.get(name);
+          const td = el(tr, "td");
+          if (!session || t.calls)
+            btn(
+              td,
+              name,
+              () => {
+                focusTool.value = name;
+                filter.value = "";
+                choose(0);
+                $("explore").scrollIntoView();
+              },
+              "inline",
+            );
+          else el(td, "span", name);
+          if (session) {
+            for (let x of [
+              t.calls,
+              t.sessions,
+              t.first,
+              t.error,
+              t.adjacent,
+              t.missing,
+              t.unknown,
+              t.eligible ? t.adopted + "/" + t.eligible : "—",
+            ])
+              el(tr, "td", x);
+          } else {
+            for (let side of [a, t]) {
+              const v = usage(side);
+              const bar = el(el(tr, "td"), "div", "", "bar");
+              el(el(bar, "span"), "i").style.width = (100 * v) / d.n + "%";
+              bar.append(v + " / " + d.n);
+            }
+            for (let x of [t?.first || 0, t?.calls || 0, fraction(t)])
+              el(tr, "td", x);
+          }
+        }
+        if (!count) el(host, "p", "No matching tools.", "sub");
+      }
+      $("filter").oninput = renderTools;
+      filter.onchange = focusTool.onchange = () => choose(0);
+      selector.onchange = showSample;
+      $("download").onclick = () => {
+        const a = document.createElement("a");
+        a.download = "tool-adoption-" + d.kind + ".json";
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }),
+        );
+        a.href = url;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      if (!session && d.outcomes.regression) filter.value = "regression";
+      renderTools();
+      choose(0);
+    </script>
+  </body>
+</html>

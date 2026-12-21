@@ -1,0 +1,36 @@
+{"available": ["read", "search", "symbol"], "case": "F1", "passed": true, "seconds": 0.856, "seed": 315, "status": "ok", "tokens": 574, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "P3", "passed": true, "seconds": 1.678, "seed": 315, "status": "ok", "tokens": 1781, "tools": ["read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F6", "passed": true, "seconds": 1.261, "seed": 315, "status": "ok", "tokens": 1110, "tools": ["read", "search"]}
+{"available": ["read", "search", "symbol"], "case": "F2", "passed": true, "seconds": 1.3757, "seed": 411, "status": "ok", "tokens": 1020, "tools": ["search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P5", "passed": false, "seconds": 1.6103, "seed": 315, "status": "ok", "tokens": 1727, "tools": ["read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F4", "passed": true, "seconds": 0.8157, "seed": 315, "status": "ok", "tokens": 652, "tools": ["search"]}
+{"available": ["read", "search", "symbol"], "case": "P5", "passed": true, "seconds": 1.429, "seed": 928, "status": "ok", "tokens": 1062, "tools": ["search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P3", "passed": false, "seconds": 2.0959, "seed": 411, "status": "ok", "tokens": 2341, "tools": ["read", "search", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P2", "passed": true, "seconds": 0.8723, "seed": 315, "status": "ok", "tokens": 623, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "F3", "passed": false, "seconds": 2.0155, "seed": 315, "status": "ok", "tokens": 2473, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F5", "passed": true, "seconds": 1.381, "seed": 411, "status": "ok", "tokens": 1104, "tools": ["symbol", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P1", "passed": true, "seconds": 0.8691, "seed": 411, "status": "ok", "tokens": 588, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "F3", "passed": true, "seconds": 2.3565, "seed": 411, "status": "ok", "tokens": 2301, "tools": ["search", "read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P2", "passed": false, "seconds": 2.2558, "seed": 411, "status": "ok", "tokens": 3091, "tools": ["read", "read", "read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P4", "passed": false, "seconds": 2.122, "seed": 928, "status": "ok", "tokens": 1939, "tools": ["read", "search", "read", "search"]}
+{"available": ["read", "search", "symbol"], "case": "F3", "passed": false, "seconds": 2.2507, "seed": 928, "status": "ok", "tokens": 2295, "tools": ["search", "read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F1", "passed": true, "seconds": 0.9006, "seed": 411, "status": "ok", "tokens": 574, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "P2", "passed": false, "seconds": 2.5314, "seed": 928, "status": "ok", "tokens": 3091, "tools": ["read", "read", "read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P4", "passed": false, "seconds": 1.3624, "seed": 315, "status": "ok", "tokens": 1048, "tools": ["search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P6", "passed": true, "seconds": 2.4821, "seed": 928, "status": "ok", "tokens": 2755, "tools": ["search", "read", "symbol", "read", "search"]}
+{"available": ["read", "search", "symbol"], "case": "F4", "passed": true, "seconds": 0.7778, "seed": 928, "status": "ok", "tokens": 607, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "F5", "passed": true, "seconds": 1.3224, "seed": 928, "status": "ok", "tokens": 1092, "tools": ["symbol", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P3", "passed": false, "seconds": 1.6049, "seed": 928, "status": "ok", "tokens": 1740, "tools": ["read", "search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F5", "passed": false, "seconds": 1.3714, "seed": 315, "status": "ok", "tokens": 1070, "tools": ["search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P1", "passed": true, "seconds": 0.8225, "seed": 928, "status": "ok", "tokens": 588, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "P6", "passed": true, "seconds": 2.5284, "seed": 411, "status": "ok", "tokens": 2755, "tools": ["search", "read", "symbol", "read", "search"]}
+{"available": ["read", "search", "symbol"], "case": "F2", "passed": true, "seconds": 1.2536, "seed": 928, "status": "ok", "tokens": 1020, "tools": ["search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P5", "passed": true, "seconds": 1.4253, "seed": 411, "status": "ok", "tokens": 1062, "tools": ["search", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F2", "passed": true, "seconds": 1.4274, "seed": 315, "status": "ok", "tokens": 1052, "tools": ["symbol", "symbol"]}
+{"available": ["read", "search", "symbol"], "case": "F4", "passed": true, "seconds": 0.8526, "seed": 411, "status": "ok", "tokens": 607, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "P4", "passed": false, "seconds": 1.6571, "seed": 411, "status": "ok", "tokens": 1761, "tools": ["read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "F1", "passed": true, "seconds": 0.8511, "seed": 928, "status": "ok", "tokens": 574, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "F6", "passed": true, "seconds": 2.4286, "seed": 411, "status": "ok", "tokens": 2752, "tools": ["symbol", "symbol", "read", "read", "read"]}
+{"available": ["read", "search", "symbol"], "case": "P6", "passed": true, "seconds": 2.0728, "seed": 315, "status": "ok", "tokens": 2285, "tools": ["read", "read", "search", "search"]}
+{"available": ["read", "search", "symbol"], "case": "P1", "passed": true, "seconds": 0.8607, "seed": 315, "status": "ok", "tokens": 588, "tools": ["symbol"]}
+{"available": ["read", "search", "symbol"], "case": "F6", "passed": false, "seconds": 2.4621, "seed": 928, "status": "ok", "tokens": 2746, "tools": ["symbol", "symbol", "read", "read", "read"]}

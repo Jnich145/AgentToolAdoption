@@ -1,0 +1,36 @@
+{"available": ["read", "search"], "case": "F1", "passed": true, "seconds": 0.8603, "seed": 315, "status": "ok", "tokens": 565, "tools": ["search"]}
+{"available": ["read", "search"], "case": "P3", "passed": true, "seconds": 1.8194, "seed": 315, "status": "ok", "tokens": 1657, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "F6", "passed": true, "seconds": 2.2374, "seed": 315, "status": "ok", "tokens": 3022, "tools": ["read", "read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "F2", "passed": true, "seconds": 1.3371, "seed": 411, "status": "ok", "tokens": 930, "tools": ["search", "read"]}
+{"available": ["read", "search"], "case": "P5", "passed": true, "seconds": 1.7553, "seed": 315, "status": "ok", "tokens": 1602, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "F4", "passed": true, "seconds": 1.5988, "seed": 315, "status": "ok", "tokens": 1603, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "P5", "passed": false, "seconds": 1.7175, "seed": 928, "status": "ok", "tokens": 1602, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "P3", "passed": true, "seconds": 1.7409, "seed": 411, "status": "ok", "tokens": 1657, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "P2", "passed": true, "seconds": 1.1883, "seed": 315, "status": "ok", "tokens": 1021, "tools": ["read", "read"]}
+{"available": ["read", "search"], "case": "F3", "passed": true, "seconds": 2.0678, "seed": 315, "status": "ok", "tokens": 2324, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "F5", "passed": true, "seconds": 0.9965, "seed": 411, "status": "ok", "tokens": 597, "tools": ["read"]}
+{"available": ["read", "search"], "case": "P1", "passed": true, "seconds": 1.1406, "seed": 411, "status": "ok", "tokens": 969, "tools": ["read", "read"]}
+{"available": ["read", "search"], "case": "F3", "passed": true, "seconds": 2.1888, "seed": 411, "status": "ok", "tokens": 2330, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "P2", "passed": false, "seconds": 1.7282, "seed": 411, "status": "ok", "tokens": 1568, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "P4", "passed": false, "seconds": 1.7965, "seed": 928, "status": "ok", "tokens": 1337, "tools": ["search", "search", "read"]}
+{"available": ["read", "search"], "case": "F3", "passed": false, "seconds": 1.9681, "seed": 928, "status": "ok", "tokens": 2318, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "F1", "passed": true, "seconds": 1.9814, "seed": 411, "status": "ok", "tokens": 2241, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "P2", "passed": false, "seconds": 1.6108, "seed": 928, "status": "ok", "tokens": 1562, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "P4", "passed": false, "seconds": 2.3848, "seed": 315, "status": "ok", "tokens": 2984, "tools": ["read", "read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "P6", "passed": true, "seconds": 2.6034, "seed": 928, "status": "ok", "tokens": 2821, "tools": ["read", "read", "search", "read", "search"]}
+{"available": ["read", "search"], "case": "F4", "passed": true, "seconds": 1.9598, "seed": 928, "status": "ok", "tokens": 2290, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "F5", "passed": true, "seconds": 0.9279, "seed": 928, "status": "ok", "tokens": 597, "tools": ["read"]}
+{"available": ["read", "search"], "case": "P3", "passed": true, "seconds": 1.6194, "seed": 928, "status": "ok", "tokens": 1657, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "F5", "passed": true, "seconds": 0.9422, "seed": 315, "status": "ok", "tokens": 597, "tools": ["read"]}
+{"available": ["read", "search"], "case": "P1", "passed": true, "seconds": 1.0863, "seed": 928, "status": "ok", "tokens": 969, "tools": ["read", "read"]}
+{"available": ["read", "search"], "case": "P6", "passed": true, "seconds": 2.4751, "seed": 411, "status": "ok", "tokens": 2821, "tools": ["read", "read", "search", "read", "search"]}
+{"available": ["read", "search"], "case": "F2", "passed": true, "seconds": 1.211, "seed": 928, "status": "ok", "tokens": 930, "tools": ["search", "read"]}
+{"available": ["read", "search"], "case": "P5", "passed": false, "seconds": 1.6585, "seed": 411, "status": "ok", "tokens": 1602, "tools": ["read", "read", "read"]}
+{"available": ["read", "search"], "case": "F2", "passed": true, "seconds": 1.2003, "seed": 315, "status": "ok", "tokens": 1029, "tools": ["read", "read"]}
+{"available": ["read", "search"], "case": "F4", "passed": true, "seconds": 1.9991, "seed": 411, "status": "ok", "tokens": 2290, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "P4", "passed": false, "seconds": 1.2236, "seed": 411, "status": "ok", "tokens": 1007, "tools": ["search", "read"]}
+{"available": ["read", "search"], "case": "F1", "passed": true, "seconds": 1.9174, "seed": 928, "status": "ok", "tokens": 2241, "tools": ["read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "F6", "passed": true, "seconds": 1.2222, "seed": 411, "status": "ok", "tokens": 1017, "tools": ["read", "search"]}
+{"available": ["read", "search"], "case": "P6", "passed": false, "seconds": 2.2414, "seed": 315, "status": "error", "tokens": 2916, "tools": ["read", "read", "read", "read", "read"]}
+{"available": ["read", "search"], "case": "P1", "passed": true, "seconds": 0.8413, "seed": 315, "status": "ok", "tokens": 526, "tools": ["search"]}
+{"available": ["read", "search"], "case": "F6", "passed": true, "seconds": 1.2323, "seed": 928, "status": "ok", "tokens": 1017, "tools": ["read", "search"]}

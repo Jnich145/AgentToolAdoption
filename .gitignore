@@ -2,3 +2,15 @@ __pycache__/
 .ruff_cache/
 runs/
 node_modules/
+*.egg-info/
+build/
+dist/
+.venv/
+.mypy_cache/
+.coverage
+adoption-report/
+session-report/
+private/
+*.jsonl
+!tool_adoption/examples/*.jsonl
+!examples/*.jsonl

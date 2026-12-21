@@ -1,0 +1,5 @@
+{"type":"thread.started","thread_id":"example"}
+{"type":"item.started","item":{"type":"command_execution","id":"cmd_0","command":"sample","status":"in_progress"}}
+{"type":"item.completed","item":{"type":"command_execution","id":"cmd_0","exit_code":1,"status":"failed"}}
+{"type":"item.completed","item":{"type":"command_execution","id":"cmd_1","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"type":"mcp_tool_call","id":"m_1","server":"docs","tool":"search","status":"completed"}}

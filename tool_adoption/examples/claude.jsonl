@@ -1,0 +1,4 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Read","input":{"file_path":"sample.py"}},{"type":"tool_use","id":"b","name":"mcp__docs__search","input":{"query":"example"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"b","is_error":true,"content":"Offline"},{"type":"tool_result","tool_use_id":"a","content":"sample"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"c","name":"mcp__docs__search"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c","content":"match"}]}}
