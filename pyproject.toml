@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,7 +9,8 @@ description = "Offline tool usage reports and matched regression checks for codi
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "Justin Nichols"}]
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 keywords = ["agents", "evaluation", "codex", "claude", "mcp"]
 [project.urls]
@@ -18,6 +19,6 @@ Issues = "https://github.com/Jnich145/AgentToolAdoption/issues"
 [project.scripts]
 tool-adoption = "tool_adoption.cli:main"
 [tool.setuptools]
-packages = ["tool_adoption"]
+packages = ["tool_adoption", "tool_adoption.examples"]
 [tool.setuptools.package-data]
 tool_adoption = ["*.html","examples/*.jsonl","py.typed"]

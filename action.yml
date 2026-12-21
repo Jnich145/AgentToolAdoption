@@ -1,0 +1,50 @@
+name: Agent Tool Adoption
+description: Compare graded agent trials by case and seed and enforce explicit review budgets.
+branding:
+  icon: activity
+  color: blue
+inputs:
+  baseline:
+    description: Baseline trial JSONL from a trusted run
+    required: true
+  candidate:
+    description: Candidate trial JSONL
+    required: true
+  max-regressions:
+    description: Maximum previously passing trials that may fail
+    default: '0'
+  min-pairs:
+    description: Minimum matched case and seed pairs
+    default: '1'
+  min-passes:
+    description: Minimum passing candidate trials
+    default: '1'
+  max-errors:
+    description: Maximum failed, timed out or incomplete candidate executions
+    default: '0'
+  max-extra-calls:
+    description: Optional maximum median additional calls among passing pairs
+  max-extra-tokens:
+    description: Optional maximum median additional tokens among passing pairs
+  require-tool:
+    description: Optional tool identifier that must appear in the candidate
+  mask:
+    description: Replace case and tool names before writing the job summary
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Evaluate matched trials
+      shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+        MIN_PAIRS: ${{ inputs.min-pairs }}
+        MIN_PASSES: ${{ inputs.min-passes }}
+        MAX_ERRORS: ${{ inputs.max-errors }}
+        MAX_REGRESSIONS: ${{ inputs.max-regressions }}
+        MAX_EXTRA_CALLS: ${{ inputs.max-extra-calls }}
+        MAX_EXTRA_TOKENS: ${{ inputs.max-extra-tokens }}
+        REQUIRE_TOOL: ${{ inputs.require-tool }}
+        MASK: ${{ inputs.mask }}
+      run: bash "$GITHUB_ACTION_PATH/checks/gate.sh"
