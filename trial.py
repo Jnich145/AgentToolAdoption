@@ -100,6 +100,7 @@ def schedule():
 
 def start_messages(q, cond):
     rules = "You answer a single question about a small Python source tree. Use one action per turn. search: value is a literal case-insensitive substring. read: value is exactly one file name."
+    rules += ' Output only a valid JSON object on every turn. Use exactly these fields {"action": "search", "value": "identifier", "citations": []}. Use the appropriate action and value for the question. The final response must be {"action": "answer", "value": "result", "citations": ["file.py:1"]}.'
     if cond != "search":
         rules += " symbol: value is one exact case-sensitive identifier. Returns all top-level definitions, including function bodies, without resolving imports."
     if cond == "first":
@@ -240,7 +241,8 @@ def trial(job, tokens, seconds, call=api):
                     {"role": "assistant", "content": raw},
                     {
                         "role": "user",
-                        "content": result + f"\n{LIMITS['tools'] - i - 1} calls left.",
+                        "content": result
+                        + f"\n{LIMITS['tools'] - i - 1} calls left. Return only JSON.",
                     },
                 ]
             )
