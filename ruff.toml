@@ -1,0 +1,5 @@
+target-version = "py312"
+# Source lines and missing callbacks in these two evidence fixtures are test data.
+[lint.per-file-ignores]
+"fixtures/ferry/board.py" = ["F821", "I001"]
+"fixtures/press/jobs.py" = ["F821"]

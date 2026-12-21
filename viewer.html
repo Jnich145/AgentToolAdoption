@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Does a code index improve answers? | Justin Nichols</title>
+    <style>
+      :root {
+        --navy: #0c2946;
+        --sea: #006d66;
+        --pale: #e6edf3;
+        --blue: #194fc6;
+        --muted: #455e75;
+        --warm: #94381d;
+        --gray: #f4f7fa;
+        --line: #cfdae5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: white;
+        color: var(--navy);
+        margin: 0;
+        font:
+          16px/1.52 "Segoe UI",
+          Ubuntu,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      nav,
+      footer {
+        max-width: 1160px;
+        width: 91%;
+        margin: auto;
+      }
+      nav,
+      footer,
+      .row,
+      .bar,
+      .legend,
+      .buttons {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+      }
+      nav {
+        min-height: 78px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .brand {
+        margin-right: auto;
+        display: inline-flex;
+        gap: 11px;
+        align-items: center;
+        font-size: 17px;
+        font-weight: 720;
+      }
+      nav a {
+        padding: 10px 3px;
+        color: var(--navy);
+        text-decoration: none;
+      }
+      a {
+        color: var(--blue);
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: white;
+        border: 1px solid #b9cbdc;
+        padding: 8px 13px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 610;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      select:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #e27900;
+        outline-offset: 3px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      button[aria-pressed="true"] {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: white;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.06;
+        letter-spacing: -0.037em;
+      }
+      h1 {
+        font-size: clamp(38px, 4.6vw, 65px);
+        margin-bottom: 21px;
+        max-width: 1050px;
+        letter-spacing: -0.052em;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 35px);
+      }
+      h3 {
+        font-size: 22px;
+      }
+      .intro {
+        padding: 46px 0 29px;
+      }
+      .intro p {
+        font-size: clamp(17px, 1.6vw, 21px);
+        max-width: 865px;
+        color: #28455e;
+        line-height: 1.48;
+      }
+      .bar,
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      .sep {
+        margin-top: 42px;
+      }
+      section {
+        scroll-margin-top: 16px;
+      }
+      .small,
+      small {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .bar strong {
+        font-size: 17px;
+        letter-spacing: -0.015em;
+      }
+      .row p {
+        max-width: 70ch;
+      }
+      .board {
+        border-radius: 14px;
+        padding: 24px 26px 20px;
+        background: var(--gray);
+        border: 1px solid #dee6ed;
+      }
+      .matrix {
+        display: grid;
+        grid-template-columns: 156px repeat(12, minmax(42px, 1fr)) 85px;
+        align-items: center;
+        gap: 9px 8px;
+        margin: 23px 0 18px;
+      }
+      .line {
+        display: contents;
+      }
+      .side {
+        font-weight: 660;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+      .score {
+        font-weight: 720;
+        font-size: 19px;
+        text-align: right;
+        letter-spacing: -0.03em;
+      }
+      .score span {
+        font-size: 15px;
+        color: var(--muted);
+        font-weight: 450;
+      }
+      .lab {
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .lab.active {
+        font-weight: bold;
+        color: var(--blue);
+      }
+      .triplet {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+      }
+      .hit,
+      .miss,
+      .fail,
+      .some,
+      .off {
+        color: white;
+        border: 0;
+        padding: 0;
+        flex: 1 1 0;
+        min-width: 0;
+        height: 32px;
+        border-radius: 3px;
+        position: relative;
+        font-weight: bold;
+        font-size: 14px;
+      }
+      .hit {
+        background: var(--sea);
+      }
+      .some {
+        background: #f5cd70;
+        color: #593700;
+      }
+      .miss {
+        background: #d6e0e9;
+        color: #405d73;
+      }
+      .fail {
+        background: #a03921;
+      }
+      .off {
+        background: #e4ebf1;
+        color: #536e85;
+      }
+      .triplet button:hover,
+      .triplet .picked {
+        box-shadow:
+          0 0 0 2px white,
+          0 0 0 4px var(--blue);
+        color: inherit;
+        z-index: 1;
+      }
+      .triplet .hit.picked,
+      .triplet .fail.picked,
+      .triplet .hit:hover,
+      .triplet .fail:hover {
+        color: white;
+      }
+      .triplet .picked {
+        transform: translateY(-1px);
+      }
+      .legend {
+        gap: 5px 19px;
+        font-size: 13px;
+        color: #41596f;
+      }
+      .legend span {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .key {
+        display: inline-grid;
+        place-items: center;
+        height: 15px;
+        width: 15px;
+        min-width: 15px;
+        flex: none;
+        font-size: 12px;
+        line-height: 1;
+      }
+      section > p {
+        max-width: 80ch;
+        margin-top: 12px;
+        color: var(--muted);
+      }
+      #explore {
+        margin-top: 40px;
+      }
+      .buttons {
+        gap: 6px;
+      }
+      .selectors {
+        margin: 20px 0 15px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      label {
+        font-size: 14px;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        color: #334d64;
+        font-weight: 550;
+      }
+      #question {
+        font-size: clamp(18px, 2vw, 24px);
+        line-height: 1.35;
+        letter-spacing: -0.017em;
+        font-weight: 650;
+        max-width: 830px;
+        margin: 15px 0 7px;
+      }
+      #insight {
+        background: #e8f1ff;
+        border-left: 4px solid #275bcc;
+        padding: 14px 20px;
+        color: #153f79;
+        line-height: 1.48;
+        margin: 18px 0 12px;
+        max-width: 100%;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #compare {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 20px 0 10px;
+        gap: 16px;
+      }
+      article {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        align-self: start;
+      }
+      article header {
+        padding: 16px 17px 14px;
+        background: var(--gray);
+      }
+      article h3 {
+        font-size: 20px;
+        margin: 0 0 6px;
+      }
+      article p {
+        margin-top: 7px;
+        font-size: 14px;
+      }
+      article .result {
+        font-size: 22px;
+        color: var(--sea);
+        font-weight: 660;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+        margin-top: 15px;
+      }
+      .bad {
+        color: var(--warm) !important;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        font-size: 15px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 11px 15px;
+        color: var(--navy);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      summary:hover {
+        background: #e9f0fa;
+      }
+      article summary {
+        font-size: 14px;
+      }
+      code,
+      pre {
+        font:
+          14px/1.55 "JetBrains Mono",
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        margin: 0;
+        padding: 15px;
+        color: #e2f3fb;
+        background: #142f4c;
+        white-space: pre-wrap;
+        tab-size: 3;
+      }
+      pre mark {
+        color: #c1ffdc;
+        background: #17504c;
+      }
+      pre strong {
+        color: #ffdf95;
+      }
+      summary span {
+        color: var(--blue);
+      }
+      #key {
+        line-height: 1.6;
+        word-break: normal;
+      }
+      .aux {
+        border-bottom: 1px solid var(--line);
+      }
+      .aux p {
+        padding: 0 16px 16px;
+      }
+      .aux summary {
+        padding-left: 3px;
+      }
+      .wrap {
+        overflow-x: auto;
+        margin: 18px 0 6px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        white-space: nowrap;
+        text-align: right;
+      }
+      td,
+      th {
+        padding: 12px 11px;
+        border-bottom: 1px solid var(--line);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      thead {
+        font-size: 13px;
+        color: var(--muted);
+        background: #f1f5f9;
+      }
+      td:first-child {
+        font-weight: 640;
+      }
+      td strong {
+        color: var(--sea);
+      }
+      .scoring {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 23px;
+        margin-bottom: 24px;
+      }
+      .scoring p {
+        color: #314d64;
+        margin-bottom: 10px;
+      }
+      .scoring h3 {
+        margin-bottom: 12px;
+      }
+      footer {
+        padding: 22px 0 32px;
+        border-top: 1px solid var(--line);
+        margin-top: 38px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 1030px) {
+        .board {
+          padding: 18px;
+        }
+        .matrix {
+          grid-template-columns: 118px repeat(12, minmax(32px, 1fr)) 62px;
+          gap: 9px 6px;
+        }
+        .side {
+          font-size: 14px;
+        }
+        .score {
+          font-size: 16px;
+        }
+        .score span {
+          font-size: 13px;
+        }
+        .triplet button {
+          font-size: 11px;
+        }
+        .buttons {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 820px) {
+        .matrix {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 7px 9px;
+        }
+        .matrix .side {
+          grid-column: 1/5;
+        }
+        .matrix .score {
+          grid-column: 5/7;
+          grid-row: auto;
+        }
+        .triplet {
+          gap: 3px;
+        }
+        .triplet button {
+          height: 34px;
+          font-size: 12px;
+        }
+        .lab {
+          margin-top: 2px;
+        }
+        .triplet button {
+          min-width: 0;
+        }
+        .lg {
+          display: none !important;
+        }
+        #compare,
+        .scoring {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          gap: 5px 12px;
+          min-height: 61px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .scoring {
+          gap: 12px;
+        }
+      }
+      @media (min-width: 821px) {
+        .sm {
+          display: none !important;
+        }
+      }
+      @media (max-width: 560px) {
+        nav a {
+          display: none;
+        }
+        nav {
+          min-height: 53px;
+        }
+        .intro {
+          padding: 27px 0 20px;
+        }
+        .intro p {
+          font-size: 16px;
+        }
+        h1 {
+          font-size: 37px;
+        }
+        .board {
+          padding: 14px 12px;
+        }
+        .matrix {
+          gap: 4px 7px;
+          margin: 12px 0;
+        }
+        .triplet button {
+          height: 27px;
+          font-size: 10px;
+        }
+        .triplet {
+          gap: 1.5px;
+        }
+        .lab {
+          font-size: 11px;
+        }
+        .score {
+          margin-top: 4px;
+        }
+        .selectors {
+          gap: 9px;
+        }
+        label {
+          font-size: 13px;
+        }
+        select,
+        button {
+          padding: 8px;
+          font-size: 13px;
+        }
+        .legend {
+          font-size: 12px;
+          gap: 6px 12px;
+        }
+        .bar {
+          gap: 5px;
+        }
+        .small,
+        small {
+          font-size: 13px;
+        }
+        td,
+        th {
+          padding: 9px;
+        }
+        section > p {
+          font-size: 15px;
+        }
+        .buttons {
+          margin-top: 5px;
+        }
+        .side {
+          margin-top: 6px;
+        }
+      }
+      @media print {
+        .selectors,
+        button:not(.hit, .miss, .fail, .some, .off),
+        nav a {
+          display: none;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+        article,
+        table,
+        .board {
+          break-inside: avoid;
+        }
+        main,
+        nav,
+        footer {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Study">
+      <div class="brand">
+        <svg aria-hidden="true" width="34" height="28" viewBox="0 0 34 28">
+          <path
+            d="M5 4H18L29 23M5 14H29M5 24H13L24 4H29"
+            fill="none"
+            stroke="#194fc6"
+            stroke-width="2.6"
+            stroke-linejoin="round"
+          />
+          <g fill="#006d66">
+            <circle cx="4" cy="4" r="3.5" />
+            <circle cx="4" cy="14" r="3.5" />
+            <circle cx="4" cy="24" r="3.5" />
+          </g></svg
+        >Justin Nichols
+        <span class="lg small">/ &nbsp; Tool adoption study</span>
+      </div>
+      <a href="#explore">Inspect runs</a><a href="#metrics">Results</a
+      ><a href="#method">Method</a><button id="export">Save data</button>
+    </nav>
+    <main>
+      <header class="intro">
+        <h1>Does a code index improve answers?</h1>
+        <p id="finding"></p>
+      </header>
+      <section class="board" aria-label="Trial matrix">
+        <div class="bar">
+          <strong>12 questions, 3 seeds, 108 trials</strong>
+          <label
+            >Compare
+            <select id="metric">
+              <option value="grounded">Fully supported answers</option>
+              <option value="correct">Correct answers</option>
+              <option value="references">Accurate citations</option>
+              <option value="used">Index use</option>
+              <option value="first">Index used first</option>
+            </select></label
+          >
+        </div>
+        <div class="matrix" id="matrix"></div>
+        <div class="legend" id="legend"></div>
+        <p class="small">
+          F is the ferry service. P is the print shop. Each group shows seeds
+          315, 928 and 411 from left to right. Select a mark to compare all
+          three runs.
+        </p>
+      </section>
+      <section id="explore">
+        <div class="row">
+          <h2>Follow the tool calls</h2>
+          <div id="samples" class="buttons"></div>
+        </div>
+        <div class="selectors">
+          <label
+            >Question
+            <select id="case"></select
+          ></label>
+          <label
+            >Seed
+            <select id="seed"></select
+          ></label>
+          <button id="next">Next comparison</button>
+        </div>
+        <div aria-live="polite">
+          <p id="question"></p>
+          <p id="key" class="small"></p>
+          <p id="insight"></p>
+        </div>
+        <div id="compare"></div>
+        <details class="aux">
+          <summary>Source files and scoring key</summary>
+          <pre id="source"></pre>
+        </details>
+      </section>
+      <section id="metrics" class="sep">
+        <h2>Results across every trial</h2>
+        <p>
+          Each condition faced the same 36 question and seed combinations. A
+          fully supported answer needs the right value and all the required
+          lines. Failed runs count in each denominator.
+        </p>
+        <div class="wrap" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Condition</th>
+                <th>Correct</th>
+                <th>Citations pass</th>
+                <th>Both pass</th>
+                <th>Used index</th>
+                <th>Used first</th>
+                <th>Errors</th>
+                <th>Timeouts</th>
+              </tr>
+            </thead>
+            <tbody id="scores"></tbody>
+          </table>
+        </div>
+        <div class="wrap" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Condition</th>
+                <th>Median calls</th>
+                <th>Median seconds</th>
+                <th>Median tokens</th>
+                <th>Total calls</th>
+                <th>Total tokens</th>
+              </tr>
+            </thead>
+            <tbody id="effort"></tbody>
+          </table>
+        </div>
+        <h2 class="sep">What changed on matched runs?</h2>
+        <p>
+          Each comparison pairs the same question and seed with search alone.
+          The four counts cover all 36 pairs. Effort is the median change among
+          pairs where both runs passed the chosen test. Negative values mean
+          less work with the index available.
+        </p>
+        <div class="wrap" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Compared with search</th>
+                <th>Test</th>
+                <th>Both</th>
+                <th>Search only</th>
+                <th>Variant only</th>
+                <th>Neither</th>
+                <th>Δ calls</th>
+                <th>Δ tokens</th>
+                <th>Δ time</th>
+              </tr>
+            </thead>
+            <tbody id="matched"></tbody>
+          </table>
+        </div>
+        <p id="takeaway" class="small"></p>
+      </section>
+      <section id="method" class="sep">
+        <h2>How to read this study</h2>
+        <div class="scoring">
+          <div>
+            <h3>Same task, different tools</h3>
+            <p id="model"></p>
+            <p>
+              Search includes literal substring lookup and full file reads.
+              Optional adds exact, case-sensitive definitions from a Python
+              syntax tree. Index-first adds a single instruction to try it
+              first. The model can ignore it. All three prompts show a search
+              example, which may influence tool choice. The index returns full
+              function bodies and top-level assignments without following
+              imports.
+            </p>
+            <p>
+              The first nine trials formed the pilot. Each trial starts with a
+              fresh message list, a file inventory and a single question. Tool
+              requests only read the synthetic fixtures. A sixth model turn can
+              supply an answer after five calls. Further tool requests fail.
+            </p>
+          </div>
+          <div>
+            <h3>What qualifies as evidence?</h3>
+            <p>
+              The stripped answer must match the key exactly. References pass
+              independently if every required line appears and all citations
+              point to observed, permitted lines. This is a strict rubric. A
+              useful extra line outside the key can fail the citation check.
+            </p>
+            <p id="budget"></p>
+            <p id="setup"></p>
+          </div>
+        </div>
+        <details class="aux">
+          <summary>Read the exact system prompts</summary>
+          <pre id="prompts"></pre>
+        </details>
+        <details class="aux">
+          <summary>Inspect the eight earlier interface checks</summary>
+          <pre id="history"></pre>
+        </details>
+        <details class="aux">
+          <summary>Model, input fingerprints and execution order</summary>
+          <pre id="manifest"></pre>
+        </details>
+      </section>
+    </main>
+    <footer>
+      Justin Nichols · Local inference study
+      <span
+        >One model, two small Python fixtures. Results are descriptive.</span
+      >
+    </footer>
+    <script type="application/json" id="payload">
+      __STUDY_DATA__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        D = JSON.parse($("payload").textContent);
+      const names = {
+        search: "Search only",
+        optional: "Optional index",
+        first: "Index first",
+      };
+      const qs = Object.keys(D.cases).sort(),
+        forms = D.conditions,
+        seeds = D.seeds,
+        total = D.overall;
+      const lookup = new Map(
+        D.runs.map((r) => [[r.case, r.seed, r.condition].join("/"), r]),
+      );
+      const get = (q, s, c) => lookup.get([q, s, c].join("/"));
+      const fmt = (x) =>
+        x.toLocaleString("en-US", { maximumFractionDigits: 4 });
+      const signed = (v, end = "") =>
+        v === null ? "—" : (v > 0 ? "+" : "") + fmt(v) + end;
+      const put = (where, tag, text, cl = "") => {
+        let e = document.createElement(tag);
+        e.className = cl;
+        e.textContent = text;
+        where.append(e);
+        return e;
+      };
+      const addOpt = (where, value, text) => {
+        let el = put($(where), "option", text);
+        el.value = value;
+      };
+      const samples = D.examples || [];
+      let current = samples[0]?.case || "F1",
+        seed = samples[0]?.seed || 315;
+      const labels = {
+        lookup: "Constant",
+        path: "Call path",
+        config: "Precedence",
+        arithmetic: "Calculation",
+        missing: "Missing name",
+      };
+      qs.forEach((q) => addOpt("case", q, q + " · " + labels[D.cases[q].kind]));
+      seeds.forEach((s) => addOpt("seed", s, s));
+      $("finding").textContent =
+        D.finding ||
+        "Compare the three conditions below. This replay uses a fresh batch of local trials.";
+      let symbols = { hit: "✓", miss: "–", some: "•", fail: "×", off: "·" };
+      function style(r, k) {
+        if (r.status !== "answered" && !["used", "first"].includes(k))
+          return "fail";
+        if (r[k]) return "hit";
+        if (k === "grounded" && r.correct) return "some";
+        return ["used", "first"].includes(k) ? "off" : "miss";
+      }
+      function legend(k) {
+        const target = $("legend");
+        target.replaceChildren();
+        let entries =
+          k === "grounded"
+            ? {
+                hit: "Fully supported",
+                some: "Correct, citations missed",
+                miss: "Wrong value",
+                fail: "Failed run",
+              }
+            : k === "correct" || k === "references"
+              ? { hit: "Passed", miss: "Missed", fail: "Failed run" }
+              : {
+                  hit: k === "used" ? "Index used" : "Index used first",
+                  off: k === "used" ? "No index call" : "Other first action",
+                };
+        for (let [c, t] of Object.entries(entries)) {
+          const item = put(target, "span", "");
+          put(item, "i", symbols[c], "key " + c);
+          item.append(t);
+        }
+        return entries;
+      }
+      function matrix() {
+        const k = $("metric").value,
+          m = $("matrix");
+        m.replaceChildren();
+        const keys = legend(k);
+        put(m, "span", "Question", "lg small");
+        qs.forEach((q) =>
+          put(m, "span", q, "lg lab" + (q === current ? " active" : "")),
+        );
+        put(m, "span", "Total", "lg small score");
+        for (let c of forms) {
+          let s = D.conditions_summary[c],
+            line = put(m, "div", "", "line");
+          put(line, "span", names[c], "side");
+          function totalScore(cls) {
+            let f = put(line, "div", s[k], "score " + cls);
+            put(f, "span", " / " + s.n);
+          }
+          totalScore("sm");
+          for (let start of [0, 6]) {
+            const slice = qs.slice(start, start + 6);
+            for (let q of slice)
+              put(line, "span", q, "sm lab" + (q === current ? " active" : ""));
+            for (let q of slice) {
+              const g = put(line, "div", "", "triplet");
+              for (let z of seeds) {
+                const r = get(q, z, c),
+                  cl = style(r, k),
+                  b = put(
+                    g,
+                    "button",
+                    symbols[cl],
+                    cl + (current === q && seed === z ? " picked" : ""),
+                  );
+                b.title =
+                  names[c] + ", " + q + ", seed " + z + " · " + keys[cl];
+                b.setAttribute("aria-label", b.title);
+                b.tabIndex = current === q && seed === z ? 0 : -1;
+                b.onclick = () => {
+                  choose(q, z);
+                  $("explore").scrollIntoView({ block: "start" });
+                };
+                b.onkeydown = (e) => {
+                  let offset = {
+                    ArrowLeft: -1,
+                    ArrowRight: 1,
+                    ArrowUp: -36,
+                    ArrowDown: 36,
+                  }[e.key];
+                  if (!offset) return;
+                  e.preventDefault();
+                  let btns = [...m.querySelectorAll("button")];
+                  btns[
+                    (btns.indexOf(b) + offset + btns.length) % btns.length
+                  ].focus();
+                };
+              }
+            }
+          }
+          totalScore("lg");
+        }
+      }
+      function sourceText(q) {
+        const files = D.files[q.repo];
+        $("source").textContent =
+          "Required lines   " +
+          q.required.join(", ") +
+          "\nAdditional allowed lines   " +
+          (q.supporting.join(", ") || "none") +
+          "\n\n" +
+          Object.keys(files)
+            .sort()
+            .map((p) =>
+              files[p]
+                .map((line, i) => p + ":" + (i + 1) + "  " + line)
+                .join("\n"),
+            )
+            .join("\n\n");
+      }
+      function trace(r, q) {
+        const a = put($("compare"), "article", ""),
+          h = put(a, "header", "");
+        put(h, "h3", names[r.condition]);
+        put(
+          h,
+          "p",
+          r.calls +
+            (r.calls === 1 ? " call · " : " calls · ") +
+            fmt(r.tokens) +
+            " tokens · " +
+            r.seconds.toFixed(2) +
+            " s",
+          "small",
+        );
+        put(
+          h,
+          "div",
+          r.status === "answered" ? r.answer || "Empty answer" : "No answer",
+          "result" + (r.correct ? "" : " bad"),
+        );
+        put(
+          h,
+          "p",
+          r.status === "answered"
+            ? [
+                r.correct ? "Correct" : "Wrong value",
+                r.references ? "Citations pass" : "Citations missed",
+              ].join(" · ")
+            : "Failed · " + r.status + (r.error ? " (" + r.error + ")" : ""),
+        );
+        put(h, "p", r.citations.join("  ") || "No cited lines", "small");
+        r.trace.forEach((s, i) => {
+          let d = put(a, "details", ""),
+            head = put(d, "summary", "");
+          put(head, "span", s.action || "Rejected request");
+          head.append(s.action ? "  " + s.value : "");
+          const p = put(d, "pre", "");
+          if (s.evidence) {
+            if (!Object.keys(s.evidence).length)
+              p.textContent = "No matching lines.";
+            for (let [ref, text] of Object.entries(s.evidence)) {
+              let tag = q.required.includes(ref)
+                ? "mark"
+                : r.citations.includes(ref)
+                  ? "strong"
+                  : "span";
+              put(p, tag, ref + "  " + text);
+              p.append("\n");
+            }
+          } else p.textContent = s.raw;
+          put(
+            p,
+            "span",
+            "\n\n" + s.prompt + " input · " + s.output + " output tokens",
+          );
+          if (s.evidence) put(p, "span", "\n" + s.raw);
+        });
+      }
+      function choose(q, z) {
+        current = q;
+        seed = Number(z);
+        $("case").value = current;
+        $("seed").value = seed;
+        const item = D.cases[q];
+        $("question").textContent = item.question;
+        $("key").textContent =
+          "Expected " +
+          item.answer +
+          "   ·   Required evidence " +
+          item.required.join(", ");
+        const ex = samples.find((d) => d.case === q && d.seed === seed);
+        $("insight").hidden = !ex;
+        $("insight").textContent = ex?.note || "";
+        [...$("samples").children].forEach((b, i) =>
+          b.setAttribute("aria-pressed", String(samples[i] === ex)),
+        );
+        $("compare").replaceChildren();
+        forms.forEach((c) => trace(get(q, seed, c), item));
+        sourceText(item);
+        matrix();
+      }
+      samples.forEach((ex) => {
+        let b = put($("samples"), "button", ex.label);
+        b.onclick = () => choose(ex.case, ex.seed);
+      });
+      $("metric").onchange = matrix;
+      $("case").onchange = (e) => choose(e.target.value, seed);
+      $("seed").onchange = (e) => choose(current, e.target.value);
+      $("next").onclick = () => {
+        let i = (qs.indexOf(current) * 3 + seeds.indexOf(seed) + 1) % 36;
+        choose(qs[Math.floor(i / 3)], seeds[i % 3]);
+      };
+      function row(id, fields, strong = -1) {
+        let tr = put($(id), "tr", "");
+        fields.forEach((f, i) => {
+          let cell = put(tr, i ? "td" : "th", i === strong ? "" : f);
+          if (i === strong) put(cell, "strong", f);
+          if (!i) cell.setAttribute("scope", "row");
+        });
+      }
+      for (let c of forms) {
+        const s = D.conditions_summary[c],
+          t = s.totals,
+          m = s.medians;
+        row(
+          "scores",
+          [
+            names[c],
+            s.correct,
+            s.references,
+            s.grounded,
+            s.used,
+            s.first,
+            s.status.error || 0,
+            s.status.timeout || 0,
+          ],
+          3,
+        );
+        row("effort", [
+          names[c],
+          m.calls,
+          m.seconds.toFixed(3),
+          fmt(m.tokens),
+          t.calls,
+          fmt(t.tokens),
+        ]);
+      }
+      for (let p of D.paired) {
+        const d = p.median_delta;
+        row("matched", [
+          names[p.condition],
+          p.metric === "correct" ? "Correct answer" : "Fully supported",
+          p.both,
+          p.baseline_only,
+          p.variant_only,
+          p.neither,
+          signed(d.calls),
+          signed(d.tokens),
+          signed(
+            d.seconds === null ? null : Math.round(d.seconds * 1000),
+            " ms",
+          ),
+        ]);
+      }
+      const mt = D.manifest;
+      $("takeaway").textContent = D.reviewed
+        ? "Index-first matched search on 30 correct pairs. Median effort changed by zero calls, +16 tokens and +29 ms. The 21 pairs with full evidence tell a different story, with 66 fewer tokens and 121 ms saved. Each subset excludes different failures."
+        : "Results describe this particular batch of questions, model and seeds.";
+      $("model").textContent =
+        mt.model +
+        " ran locally through Ollama " +
+        mt.ollama +
+        " with thinking off and temperature " +
+        mt.options.temperature +
+        ". The 36 blocks share question, seed and source files across conditions. The order within each block was shuffled before inference.";
+      $("budget").textContent =
+        "The " +
+        total.n +
+        " planned runs used " +
+        fmt(total.totals.tokens) +
+        " reported tokens in " +
+        total.totals.seconds.toFixed(1) +
+        " seconds of trial time. Limits were 45 seconds per run, 32 minutes overall and 1.4 million tokens. Hosted inference cost $0. Times include model loading and cache effects.";
+      $("setup").textContent =
+        "Eight earlier interface checks produced six errors and two fully supported answers. The revised prompt spelled out JSON, and a missing citation list now counts as empty. Including setup gives " +
+        D.including_setup.grounded +
+        " fully supported answers in " +
+        D.including_setup.n +
+        " attempts. Only the frozen 108 enter the paired results.";
+      $("prompts").textContent = forms
+        .map((c) => names[c] + "\n" + D.system_prompts[c])
+        .join("\n\n");
+      $("history").textContent = D.setup_attempts
+        .map(
+          (r, i) =>
+            i +
+            1 +
+            "   " +
+            r.case +
+            " / " +
+            r.condition +
+            " / " +
+            r.status +
+            "\n" +
+            r.trace.map((s) => s.raw).join("\n"),
+        )
+        .join("\n\n");
+      $("manifest").textContent = JSON.stringify(mt, null, 2);
+      $("export").onclick = () => {
+        let anchor = document.createElement("a"),
+          url = URL.createObjectURL(
+            new Blob([JSON.stringify(D, null, 2)], {
+              type: "application/json",
+            }),
+          );
+        anchor.href = url;
+        anchor.download = "tool-adoption-results.json";
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+      choose(current, seed);
+    </script>
+  </body>
+</html>

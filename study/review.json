@@ -1,0 +1,9 @@
+{
+  "sha256":"c25f1f9c7250f1fd755d77f1fd757cdfe2fb407001061a3445df56b98383afca",
+  "finding":"Keep search and file reads as the default for these tasks. The model ignored the optional index in all 36 runs. When prompted to try it first, the model used it in 16 runs. Fully supported answers fell from 27 to 24.",
+  "examples":[
+   {"case":"F4","seed":928,"label":"Fewer calls","note":"The trip setting wins. Symbol lookup returned the entire hold function in one call. Both other runs opened four files before finding schedule.py:6. Against search alone, the index-first run saved three calls and 1,683 tokens."},
+   {"case":"F6","seed":411,"label":"More calls","note":"The call is real but the definition is missing. Searching for refund_for after reading board.py confirmed a single occurrence. Index-first looked up cancel, got no definition for refund_for and opened three files. It spent 1,735 extra tokens for the same supported answer."},
+   {"case":"P4","seed":928,"label":"Missing evidence","note":"The rule requires the condition on line 5 and the winning return on line 6. Two runs gave the right value but cited only the return. The optional run tried another read after the five-call allowance. It received no sixth tool result."}
+  ]
+}
